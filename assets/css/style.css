@@ -174,8 +174,8 @@ html.menu-open{overflow:hidden}
 @media (max-width:639px){.logo{margin-top:var(--sp-7)}.logo__studio{margin-top:var(--sp-3);font-size:.875rem;line-height:1.25rem}.logo__by{font-size:.75rem;line-height:1rem}.hero__title{margin-top:var(--sp-8)}.hero__cta{width:100%}.hero__cta .btn{width:100%}}
 
 /* Лента */
-.tape{position:relative;z-index:2;overflow:hidden;padding-block:var(--sp-9);margin-block:calc(-1 * var(--sp-10)) calc(-1 * var(--sp-7))}
-.tape__row{display:flex;gap:var(--sp-7);width:max-content;margin-left:-10vw;padding:var(--sp-3) var(--sp-7);border:1px solid var(--red);background:var(--warm);font-size:.875rem;line-height:1.25rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--paper);transform:rotate(-2.5deg) translateX(-6%);transition:transform 1200ms var(--ease)}
+.tape{position:relative;z-index:2;overflow:hidden;padding-block:var(--sp-9);margin-block:calc(-1 * var(--sp-10) + max(0px, 2.2vw - 4px)) calc(-1 * var(--sp-7))}
+.tape__row{display:flex;gap:var(--sp-7);width:max-content;margin-left:-10vw;padding:var(--sp-3) var(--sp-7);border:1px solid var(--red);background:var(--warm);font-size:.875rem;line-height:1.25rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--paper);transform-origin:60vw 50%;transform:rotate(-2.5deg) translateX(-5vw);transition:transform 1200ms var(--ease)}
 .tape__row span:nth-child(odd){color:var(--red-ink)}
 .tape.is-in .tape__row{transform:rotate(-2.5deg) translateX(0)}
 
@@ -254,7 +254,8 @@ html.menu-open{overflow:hidden}
 .js .term__body p{opacity:0;transition:opacity 500ms var(--ease);transition-delay:calc(var(--i) * 120ms + 200ms)}
 .js .work--featured.is-in .term__body p{opacity:1}
 @media (max-width:359px){.term__body p{gap:var(--sp-3)}.term__body .c-pkg{min-width:20ch}}@media (min-width:640px){.term{font-size:.875rem;line-height:1.25rem}}
-@media (min-width:1024px){.work--featured{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.work--featured .work__body{padding:var(--sp-7) var(--sp-7) var(--sp-6)}.work--featured .work__title{font-size:1.875rem;line-height:2.25rem}.work--featured .work__desc{font-size:1rem;line-height:1.5rem}}
+@media (min-width:1024px){.work--featured{grid-column:span 2}}
+@media (min-width:1280px){.work--featured{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.work--featured .work__body{padding:var(--sp-7) var(--sp-7) var(--sp-6)}.work--featured .work__title{font-size:1.875rem;line-height:2.25rem}.work--featured .work__desc{font-size:1rem;line-height:1.5rem}}
 
 .works__more{display:flex;justify-content:center;margin-top:var(--sp-8)}
 .works__more .mono{color:var(--fg3)}
@@ -661,3 +662,43 @@ html.menu-open{overflow:hidden}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .fx-ready .logo .stamp.no-slam{animation:fadeIn 500ms var(--ease) both}
 @media print{.grain,.nav,.hero__fx,.osd,.tape{display:none}}
+
+/* Одинокая карточка в последнем ряду растягивается во всю ширину */
+@media (min-width:640px){.work.is-span{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch}.work.is-span .work__media{aspect-ratio:16/10;align-self:start}.work.is-span .work__body{padding:var(--sp-6) var(--sp-6) var(--sp-5)}}
+@media (min-width:1024px){.work.is-span{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.work.is-span .work__title{font-size:1.5rem;line-height:2rem}}
+
+/* Канал: лента постов каруселью справа налево */
+.feed{position:relative}
+.kanal{overflow-x:clip}
+.feed{--edge:var(--sp-5)}
+@media (min-width:768px){.feed{--edge:max(var(--sp-6),calc((100vw - 1264px) / 2 + var(--sp-6)))}}
+@media (min-width:1280px){.feed{--edge:max(var(--sp-7),calc((100vw - 1264px) / 2 + var(--sp-7)))}}
+.posts{position:relative;display:flex;align-items:stretch;gap:var(--sp-4);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--edge);margin-inline:calc(-1 * var(--edge));padding:var(--sp-2) var(--edge) var(--sp-5);scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none}
+.posts::-webkit-scrollbar{display:none}
+.posts:focus-visible{outline:2px solid var(--red-ink);outline-offset:-2px;border-radius:var(--r-xl)}
+@media (min-width:768px){.posts{gap:var(--sp-5)}}
+.posts>.post{flex:0 0 min(84vw,340px);scroll-snap-align:start;scroll-snap-stop:always}
+@media (min-width:1024px){.posts>.post{flex-basis:360px}.posts>.post--wide{flex-basis:744px}}
+.post--media .post__media{margin-top:auto}
+.post--media .post__media+.post__foot,.post--media .post__media~.post__foot{margin-top:0}
+.post--tall .post__media img{aspect-ratio:auto}
+.post--wide .post__side{display:flex;flex-direction:column;gap:var(--sp-4);min-width:0}
+.post--wide .post__media{margin-top:0}
+@media (min-width:1024px){.post--wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:var(--sp-6);row-gap:var(--sp-4)}.post--wide .post__head{grid-column:1/-1}.post--wide .post__media{grid-row:2/4;align-self:start}.post--wide .post__side{grid-column:2}.post--wide .post__foot{grid-column:2;align-self:end}.post--wide .post__title{font-size:1.5rem;line-height:2rem}.post--wide .post__text{font-size:1rem;line-height:1.5rem}}
+.post__pin{border-color:var(--red-ink);color:var(--red-ink)}
+.feed__ctrl{display:flex;align-items:center;gap:var(--sp-4);margin-top:var(--sp-3)}
+.feed__count{display:flex;gap:var(--sp-2);min-width:7ch;font-size:.875rem;line-height:1.25rem;color:var(--fg3);font-variant-numeric:tabular-nums}
+.feed__count b{font-weight:400;color:var(--fg)}
+.feed__bar{position:relative;flex:1;height:2px;overflow:hidden;border-radius:2px;background:var(--s3)}
+.feed__bar i{position:absolute;inset:0;background:var(--red-ink);transform-origin:0 50%;transform:scaleX(.1);will-change:transform}
+.feed__btn{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid var(--s4);border-radius:50%;color:var(--fg);transition:background-color 300ms var(--ease),border-color 300ms var(--ease),transform 300ms var(--ease)}
+.feed__btn svg{width:18px;height:18px}
+.feed__prev svg{transform:rotate(180deg)}
+.feed__btn:hover{background:var(--s2);border-color:#4A4A4A}
+.feed__btn:active{transform:scale(.94)}
+.feed__btn:focus-visible{outline:2px solid var(--red-ink);outline-offset:2px}
+
+/* Блок «Кто пишет код» без лишнего текста */
+.about__me{display:flex;flex-direction:column;justify-content:center}
+.about__h{font-size:2.25rem;line-height:2.5rem;letter-spacing:-.02em}
+@media (min-width:1024px){.about__h{font-size:3rem;line-height:1}}

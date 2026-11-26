@@ -223,6 +223,22 @@
     const vt = typeof d.startViewTransition === 'function';
     if (vt) cards.forEach((c, i) => { c.style.viewTransitionName = 'work-' + i; });
 
+    /* Одинокую карточку в последнем ряду растягиваем, чтобы сетка не висела */
+    const fit = () => {
+      const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;
+      let used = 0, last = null;
+      cards.forEach((c) => {
+        c.classList.remove('is-span');
+        if (c.hidden) return;
+        used += c.classList.contains('work--featured') ? (cols === 3 ? 2 : cols) : 1;
+        last = c;
+      });
+      if (cols > 1 && last && !last.classList.contains('work--featured') && used % cols === 1) last.classList.add('is-span');
+    };
+    ['(min-width: 640px)', '(min-width: 1024px)'].forEach((q) => {
+      const m = matchMedia(q);
+      m.addEventListener ? m.addEventListener('change', fit) : m.addListener(fit);
+    });
     const apply = (animate, focusFrom) => {
       const run = () => {
         let shown = 0;
@@ -234,6 +250,7 @@
         });
         chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === cat)));
         if (moreWrap) moreWrap.hidden = !(cat === 'all' && !expanded && cards.length > initial);
+        fit();
         if (status) {
           const label = cat === 'all' ? 'все категории' : ($('.chip[data-cat="' + cat + '"] .chip__label') || {}).textContent;
           status.textContent = 'Показано ' + shown + ' из ' + (cat === 'all' ? cards.length : shown) + ', ' + label;
@@ -256,6 +273,67 @@
     }));
     if (moreBtn) moreBtn.addEventListener('click', () => { expanded = true; apply(true, initial); });
     apply(false);
+  }
+
+  /* Канал: карусель постов, едет справа налево сама и останавливается, когда её трогают */
+  const track = $('#posts');
+  const feed = track && track.closest('.feed');
+  const posts = track ? $$('.post', track) : [];
+  if (feed && posts.length > 1) {
+    const bar = $('.feed__bar i', feed);
+    const cur = $('.feed__count b', feed);
+    const total = $('[data-total]', feed);
+    const edge = () => { const l = Math.round(feed.getBoundingClientRect().left); if (l >= 0) feed.style.setProperty('--edge', l + 'px'); };
+    edge();
+    addEventListener('resize', edge, { passive: true });
+    const p2 = (x) => String(x).padStart(2, '0');
+    if (total) total.textContent = p2(posts.length);
+    const x0 = () => posts[0].offsetLeft;
+    const max = () => track.scrollWidth - track.clientWidth;
+    const index = () => {
+      const x = track.scrollLeft;
+      if (x >= max() - 4) return posts.length - 1;
+      let best = 0, dist = Infinity;
+      posts.forEach((p, i) => { const dd = Math.abs(p.offsetLeft - x0() - x); if (dd < dist) { dist = dd; best = i; } });
+      return best;
+    };
+    const go = (i) => {
+      const n = posts.length;
+      i = ((i % n) + n) % n;
+      track.scrollTo({ left: Math.min(max(), posts[i].offsetLeft - x0()), behavior: reduce.matches ? 'auto' : 'smooth' });
+    };
+    let queued = false;
+    const paint = () => {
+      queued = false;
+      const m = max();
+      const p = m > 0 ? track.scrollLeft / m : 1;
+      if (bar) bar.style.transform = 'scaleX(' + Math.max(0.06, Math.min(1, p)).toFixed(4) + ')';
+      if (cur) cur.textContent = p2(index() + 1);
+    };
+    track.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true });
+    paint();
+    let holdUntil = 0, hover = false, focus = false, seen = !hasIO, timer = 0;
+    const hold = () => { holdUntil = Date.now() + 9000; };
+    const DELAY = 5200;
+    const tick = () => {
+      if (seen && !hover && !focus && !d.hidden && Date.now() >= holdUntil && !reduce.matches) {
+        if (track.scrollLeft >= max() - 4) go(0); else go(index() + 1);
+      }
+      timer = setTimeout(tick, DELAY);
+    };
+    $('.feed__prev', feed).addEventListener('click', () => { hold(); go(track.scrollLeft <= 4 ? posts.length - 1 : index() - 1); });
+    $('.feed__next', feed).addEventListener('click', () => { hold(); go(track.scrollLeft >= max() - 4 ? 0 : index() + 1); });
+    ['pointerdown', 'touchstart', 'wheel'].forEach((ev) => track.addEventListener(ev, hold, { passive: true }));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); hold(); go(index() + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); hold(); go(index() - 1); }
+    });
+    feed.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
+    feed.addEventListener('pointerleave', () => { hover = false; });
+    feed.addEventListener('focusin', () => { focus = true; });
+    feed.addEventListener('focusout', () => { focus = false; });
+    if (hasIO) new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.35 }).observe(track);
+    timer = setTimeout(tick, DELAY);
   }
 
   /* YouTube: обложка вместо плеера, плеер грузим только по клику */
@@ -352,7 +430,7 @@
       if (!check()) { task.focus(); return; }
       const type = (form.querySelector('input[name="type"]:checked') || {}).value || 'Проект';
       const name = $('#name').value.trim();
-      const msg = 'Привет, Влад' + (name ? '. Меня зовут ' + name : '') + '.\nФормат: ' + type + '.\nЗадача: ' + task.value.trim() + '\n\nХочу узнать цену и срок.';
+      const msg = 'Привет' + (name ? '. Меня зовут ' + name : '') + '.\nФормат: ' + type + '.\nЗадача: ' + task.value.trim() + '\n\nХочу узнать цену и срок.';
       const url = TG + '?text=' + encodeURIComponent(msg);
       window.open(url, '_blank', 'noopener');
       ok.textContent = 'Сообщение собрано, открываю Telegram. Если чат не открылся, ';
