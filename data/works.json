@@ -1,5 +1,5 @@
 {
-  "initial": 7,
+  "initial": 8,
   "categories": [
     {
       "id": "games",
@@ -72,36 +72,19 @@
       ]
     },
     {
-      "slug": "design-lab",
-      "cat": "tools",
-      "image": "designlab",
-      "sleepy": true,
-      "title": "Design Lab",
-      "desc": "ИИ конструктор сайтов: 98 премиум шаблонов, правки обычными словами, загрузка своего ZIP и аудит безопасности.",
-      "alt": "Design Lab: первый экран с полем, где сайт описывают словами",
+      "slug": "bairus",
+      "cat": "sites",
+      "image": "bairus",
+      "title": "BaiRus",
+      "desc": "Салон красоты в Самаре: мастера, услуги с ценами, онлайн запись и карта проезда.",
+      "alt": "Первый экран сайта салона BaiRus: заголовок «Мастера, к которым ходят годами»",
       "tags": [
-        "FastAPI",
-        "Python",
-        "ИИ"
+        "Лендинг",
+        "Онлайн запись",
+        "Адаптив"
       ],
-      "url": "https://desing-lab.onrender.com/",
-      "repo": "https://github.com/badVIno-ctrl/Design-Lab-DL-"
-    },
-    {
-      "slug": "mafia",
-      "cat": "games",
-      "image": "mafia",
-      "sleepy": true,
-      "title": "Мафия онлайн",
-      "desc": "Классическая мафия в браузере: партия с ботами или по сети с живыми людьми, от 6 до 20 игроков.",
-      "alt": "Мафия онлайн: заставка с силуэтами игроков за столом",
-      "tags": [
-        "Node.js",
-        "0 зависимостей",
-        "Мультиплеер"
-      ],
-      "url": "https://mafia-hxg6.onrender.com/",
-      "repo": "https://github.com/badVIno-ctrl/mafia"
+      "url": "https://vi6454921-byte.github.io/bairus/",
+      "repo": "https://github.com/vi6454921-byte/bairus"
     },
     {
       "slug": "seabattle",
@@ -118,6 +101,186 @@
       ],
       "url": "https://seabattle-sj83.onrender.com/",
       "repo": "https://github.com/badVIno-ctrl/seabattle"
+    },
+    {
+      "slug": "gigi",
+      "cat": "sites",
+      "image": "gigi",
+      "title": "GIGI Самара",
+      "desc": "Магазин официального дистрибьютора косметики: каталог из 20 линеек, бесплатный подбор ухода и корзина.",
+      "alt": "Первый экран магазина GIGI: «Видимый результат без случайных баночек»",
+      "tags": [
+        "Магазин",
+        "Каталог",
+        "Подбор ухода"
+      ],
+      "url": "https://vi6454921-byte.github.io/gigi/",
+      "repo": "https://github.com/vi6454921-byte/gigi"
+    },
+    {
+      "slug": "berezhno",
+      "cat": "sites",
+      "image": "berezhno",
+      "title": "Бережно",
+      "desc": "Студия окрашивания волос: портфолио с фильтрами, прайс без мелкого шрифта и запись на консультацию.",
+      "alt": "Первый экран сайта студии Бережно: «Сложное окрашивание без ущерба для волос»",
+      "tags": [
+        "Портфолио",
+        "Прайс",
+        "Запись"
+      ],
+      "url": "https://vi6454921-byte.github.io/berezhno/",
+      "repo": "https://github.com/vi6454921-byte/berezhno"
+    },
+    {
+      "slug": "chess",
+      "cat": "games",
+      "image": "chess",
+      "title": "Шахматы",
+      "desc": "3D шахматы в матовом чёрном и золоте: полные правила, ИИ соперник и живой чат.",
+      "alt": "Шахматы: золотые фигуры на чёрной 3D доске",
+      "tags": [
+        "Three.js",
+        "ИИ соперник"
+      ],
+      "url": "https://badvino-ctrl.github.io/chess/",
+      "repo": "https://github.com/badVIno-ctrl/chess"
+    },
+    {
+      "slug": "nicehair",
+      "cat": "sites",
+      "image": "nicehair",
+      "title": "NiceHair",
+      "desc": "Наращивание натуральных волос: работы, подбор из 10 000 срезов, цены и отзывы.",
+      "alt": "Первый экран сайта NiceHair: «Как свои, только длиннее»",
+      "tags": [
+        "Салон",
+        "Каталог волос",
+        "Отзывы"
+      ],
+      "url": "https://vi6454921-byte.github.io/nicehair/",
+      "repo": "https://github.com/vi6454921-byte/nicehair"
+    },
+    {
+      "slug": "komod",
+      "cat": "sites",
+      "image": "komod",
+      "title": "Комод",
+      "desc": "Кофейня в центре Самары: завтраки до 14:00, меню, предзаказ и маршрут в один тап.",
+      "alt": "Первый экран сайта кофейни Комод: «Место встречи в центре Самары»",
+      "tags": [
+        "Кофейня",
+        "Предзаказ",
+        "Карта"
+      ],
+      "url": "https://vi6454921-byte.github.io/konod/",
+      "repo": "https://github.com/vi6454921-byte/konod"
+    },
+    {
+      "slug": "fps-arena",
+      "cat": "games",
+      "image": "shooter",
+      "sleepy": true,
+      "title": "FPS Arena",
+      "desc": "Шутер от первого лица прямо в браузере: бои с ботами, дуэли 1 на 1 и командные матчи.",
+      "alt": "FPS Arena: меню выбора режима браузерного шутера",
+      "tags": [
+        "Three.js",
+        "FastAPI",
+        "Мультиплеер"
+      ],
+      "url": "https://game-t4at.onrender.com/",
+      "repo": "https://github.com/badVIno-ctrl/game"
+    },
+    {
+      "slug": "design-lab",
+      "cat": "tools",
+      "image": "designlab",
+      "sleepy": true,
+      "title": "Design Lab",
+      "desc": "ИИ конструктор сайтов: 98 премиум шаблонов, правки обычными словами, загрузка своего ZIP и аудит безопасности.",
+      "alt": "Design Lab: первый экран с полем, где сайт описывают словами",
+      "tags": [
+        "FastAPI",
+        "Python",
+        "ИИ"
+      ],
+      "url": "https://desing-lab.onrender.com/",
+      "repo": "https://github.com/badVIno-ctrl/Design-Lab-DL-"
+    },
+    {
+      "slug": "beauty-balance",
+      "cat": "sites",
+      "image": "beautybalance",
+      "title": "Beauty & Balance",
+      "desc": "Салон у метро Алабинская: ногти, брови, визаж и волосы, а пока мастер работает, кино на большом экране.",
+      "alt": "Первый экран сайта салона Beauty & Balance: «Красота и отдых за один визит»",
+      "tags": [
+        "Салон",
+        "Онлайн запись"
+      ],
+      "url": "https://vi6454921-byte.github.io/beauty-balance-/",
+      "repo": "https://github.com/vi6454921-byte/beauty-balance-"
+    },
+    {
+      "slug": "cup-cup",
+      "cat": "sites",
+      "image": "cupcup",
+      "title": "Cup Cup",
+      "desc": "Кофейня у офисов на Мичурина: меню, 300 баллов за первый кофе и отзывы гостей.",
+      "alt": "Первый экран сайта кофейни Cup Cup: «Захвати кофе по пути в офис»",
+      "tags": [
+        "Кофейня",
+        "Меню",
+        "Бонусы"
+      ],
+      "url": "https://vi6454921-byte.github.io/cup-cup/",
+      "repo": "https://github.com/vi6454921-byte/cup-cup"
+    },
+    {
+      "slug": "french-nails",
+      "cat": "sites",
+      "image": "frenchnails",
+      "title": "French Nails",
+      "desc": "Маникюр, педикюр, брови и ресницы: услуги, мастера и запись с картой проезда.",
+      "alt": "Первый экран сайта French Nails: «Маникюр, к которому хочется возвращаться»",
+      "tags": [
+        "Салон",
+        "Запись",
+        "Карта"
+      ],
+      "url": "https://vi6454921-byte.github.io/french-nails-/",
+      "repo": "https://github.com/vi6454921-byte/french-nails-"
+    },
+    {
+      "slug": "strawberry-shop",
+      "cat": "sites",
+      "image": "strawberry",
+      "title": "Strawberry Shop",
+      "desc": "Клубника в шоколаде с доставкой по Самаре: витрина наборов и быстрый заказ.",
+      "alt": "Первый экран магазина Strawberry Shop: «Клубника в шоколаде с доставкой по Самаре»",
+      "tags": [
+        "Магазин",
+        "Доставка"
+      ],
+      "url": "https://vi6454921-byte.github.io/strawberry-shop-/",
+      "repo": "https://github.com/vi6454921-byte/strawberry-shop-"
+    },
+    {
+      "slug": "mafia",
+      "cat": "games",
+      "image": "mafia",
+      "sleepy": true,
+      "title": "Мафия онлайн",
+      "desc": "Классическая мафия в браузере: партия с ботами или по сети с живыми людьми, от 6 до 20 игроков.",
+      "alt": "Мафия онлайн: заставка с силуэтами игроков за столом",
+      "tags": [
+        "Node.js",
+        "0 зависимостей",
+        "Мультиплеер"
+      ],
+      "url": "https://mafia-hxg6.onrender.com/",
+      "repo": "https://github.com/badVIno-ctrl/mafia"
     },
     {
       "slug": "viora-media",
@@ -164,36 +327,6 @@
       ],
       "url": "https://aurait.onrender.com/",
       "repo": "https://github.com/badVIno-ctrl/Aura-IT-business-card"
-    },
-    {
-      "slug": "fps-arena",
-      "cat": "games",
-      "image": "shooter",
-      "sleepy": true,
-      "title": "FPS Arena",
-      "desc": "Шутер от первого лица прямо в браузере: бои с ботами, дуэли 1 на 1 и командные матчи.",
-      "alt": "FPS Arena: меню выбора режима браузерного шутера",
-      "tags": [
-        "Three.js",
-        "FastAPI",
-        "Мультиплеер"
-      ],
-      "url": "https://game-t4at.onrender.com/",
-      "repo": "https://github.com/badVIno-ctrl/game"
-    },
-    {
-      "slug": "chess",
-      "cat": "games",
-      "image": "chess",
-      "title": "Шахматы",
-      "desc": "3D шахматы в матовом чёрном и золоте: полные правила, ИИ соперник и живой чат.",
-      "alt": "Шахматы: золотые фигуры на чёрной 3D доске",
-      "tags": [
-        "Three.js",
-        "ИИ соперник"
-      ],
-      "url": "https://badvino-ctrl.github.io/chess/",
-      "repo": "https://github.com/badVIno-ctrl/chess"
     },
     {
       "slug": "checkers",

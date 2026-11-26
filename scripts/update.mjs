@@ -502,35 +502,47 @@ function parseTgPosts(page, ch) {
   return out;
 }
 
+/* Лента для карусели: закреплённые, обязательные и свежие посты, без скрытых. */
+function feedConfig(tc) {
+  const f = tc.feed || {};
+  return {
+    count: f.count ?? 10,
+    pinned: (f.pinned || []).map(Number),
+    always: (f.always || []).map(Number),
+    hide: new Set((f.hide || []).map(Number))
+  };
+}
+
 async function fetchTelegram(cfg, prev) {
   const tc = cfg.telegram;
   const ch = tc.channel;
+  const fc = feedConfig(tc);
   const { body: page } = await get(`https://t.me/s/${ch}`, { retries: 3 });
   if (!page.includes('tgme_channel_info')) throw new Error('t.me вернул неожиданную страницу');
   const channel = parseTgChannel(page);
   const posts = new Map(parseTgPosts(page, ch).map((p) => [p.id, p]));
   if (!posts.size) throw new Error('на странице канала нет постов');
-  const featured = (tc.featured || []).map(Number);
-  const fallback = (id) => {
-    const old = prev?.posts?.find((p) => p.id === id);
-    if (old) posts.set(id, old); else featured.splice(featured.indexOf(id), 1);
-  };
+  const must = [...new Set([...fc.pinned, ...fc.always])].filter((id) => !fc.hide.has(id));
+  const dropped = new Set();
   for (let guard = 0; guard < 6; guard++) {
-    const miss = featured.filter((id) => !posts.has(id)).sort((a, b) => b - a)[0];
+    const miss = must.filter((id) => !posts.has(id) && !dropped.has(id)).sort((x, y) => y - x)[0];
     if (!miss) break;
     try {
       const { body } = await get(`https://t.me/s/${ch}?before=${miss + 1}`, { retries: 2 });
       parseTgPosts(body, ch).forEach((p) => { if (!posts.has(p.id)) posts.set(p.id, p); });
-      if (!posts.has(miss)) { warn(`Telegram: пост ${miss} не найден, возможно удалён`); fallback(miss); }
-    } catch (e) {
-      warn(`Telegram ${miss}: ${e.message}`);
-      fallback(miss);
+    } catch (e) { warn(`Telegram ${miss}: ${e.message}`); }
+    if (!posts.has(miss)) {
+      const old = prev?.posts?.find((p) => p.id === miss);
+      if (old) posts.set(miss, old); else { warn(`Telegram: пост ${miss} не найден, возможно удалён`); dropped.add(miss); }
     }
   }
-  const tag = (tc.autoTag || '').toLowerCase();
-  const latest = [...posts.values()].filter((p) => !featured.includes(p.id)).sort((a, b) => b.id - a.id);
-  const auto = (tag && latest.find((p) => p.tags.includes(tag) && letters(p.raw) > 20)) || latest.find((p) => letters(p.raw) > 40);
-  const chosen = [...(auto ? [{ ...auto, role: 'auto' }] : []), ...featured.map((id) => posts.get(id)).filter(Boolean).map((p) => ({ ...p, role: 'featured' }))];
+  const worthy = (p) => p && !fc.hide.has(p.id) && (letters(p.raw) > 40 || (p.photo && !p.photo.video));
+  const pinned = fc.pinned.map((id) => posts.get(id)).filter(worthy);
+  const always = fc.always.filter((id) => !fc.pinned.includes(id)).map((id) => posts.get(id)).filter(worthy);
+  const room = Math.max(0, fc.count - pinned.length - always.length);
+  const fresh = [...posts.values()].filter((p) => worthy(p) && !fc.pinned.includes(p.id) && !fc.always.includes(p.id))
+    .sort((x, y) => y.id - x.id).slice(0, room);
+  const chosen = [...pinned.map((p) => ({ ...p, role: 'pinned' })), ...[...always, ...fresh].sort((x, y) => y.id - x.id).map((p) => ({ ...p, role: 'feed' }))];
   for (const p of chosen) {
     const old = prev?.posts?.find((x) => x.id === p.id);
     if (p.photo && old?.photo?.widths) { p.photo.widths = old.photo.widths; p.photo.ratio = old.photo.ratio || p.photo.ratio; }
@@ -613,7 +625,7 @@ function termLines(it) {
 
 function renderWorks(w) {
   const cats = new Map(w.categories.map((c) => [c.id, c.label]));
-  const initial = w.initial ?? 7;
+  const initial = w.initial ?? 8;
   let k = 0;
   return w.items.map((it, i) => {
     const hidden = i >= initial ? ' hidden' : '';
@@ -643,7 +655,7 @@ function renderWorks(w) {
 }
 
 function renderMore(w) {
-  const rest = w.items.length - (w.initial ?? 7);
+  const rest = w.items.length - (w.initial ?? 8);
   if (rest <= 0) return '';
   return `<div class="works__more"><button class="btn btn--ghost" type="button" id="works-more" aria-controls="works-grid">Показать ещё <span class="mono">${rest}</span></button></div>`;
 }
@@ -778,26 +790,41 @@ function prettyPreview(pv) {
   return { site: polish(pv.site || '', { casing: false, cap: false }), title: cut(polish(pv.title || ''), 110), desc: cut(polish(pv.desc || '', { casing: false }), 140) };
 }
 
+const POST_SIZES = '(min-width:1024px) 360px, (min-width:640px) 340px, 84vw';
+
 function renderPosts(cfg, tg) {
   if (!tg?.posts?.length) {
     return `<div class="posts__empty">${emptyBlock(tg ? 'Постов пока нет' : 'Канал не загрузился', tg ? 'Скоро здесь появятся релизы и подборки.' : 'Telegram не ответил при последней сборке. Все посты в канале.', `https://t.me/${cfg.telegram.channel}`, 'Открыть канал', 'telegram-logo')}</div>`;
   }
-  const models = tg.posts.map((p) => postModel(cfg, p));
-  const order = [...models.filter((m) => m.layout === 'wide'), ...models.filter((m) => m.layout === 'tall'), ...models.filter((m) => !m.layout)];
-  return order.map((m, i) => {
-    const cls = ['post', m.layout && `post--${m.layout}`].filter(Boolean).join(' ');
-    const url = `https://t.me/${cfg.telegram.channel}/${m.id}`;
+  const chan = `https://t.me/${cfg.telegram.channel}`;
+  const models = tg.posts.map((p) => ({ ...postModel(cfg, p), sort: p.id }));
+  // Свои карточки без номера поста (например, мем, которого нет в ленте канала).
+  for (const m of cfg.telegram.manual || []) {
+    const ws = (m.widths || []).filter((w) => has(`${m.image}-${w}.webp`));
+    if (!ws.length) continue;
+    models.push({ manual: true, key: m.key, sort: m.sort ?? 0, role: 'feed', layout: m.layout || 'tall', title: m.title, text: m.text || '', list: [], more: '', alt: m.alt || '', tags: m.tags || [], reactions: [], views: 0, url: m.url || chan, img: { base: m.image, ws, ratio: m.ratio || 1 } });
+  }
+  const pinned = models.filter((m) => m.role === 'pinned');
+  const rest = models.filter((m) => m.role !== 'pinned').sort((x, y) => y.sort - x.sort);
+  return [...pinned, ...rest].map((m) => {
+    let img = m.img || null;
+    if (!img && m.photo) {
+      const base = `assets/img/tg/post-${m.id}`;
+      const ws = (m.photo.widths || []).filter((w) => has(`${base}-${w}.webp`));
+      if (ws.length) img = { base, ws, ratio: m.photo.ratio || 1 };
+    }
+    const layout = m.layout || (img ? 'tall' : '');
+    const cls = ['post', layout && `post--${layout}`, img && 'post--media', m.role === 'pinned' && 'post--pinned'].filter(Boolean).join(' ');
+    const url = m.manual ? m.url : `${chan}/${m.id}`;
     const tags = m.tags.length ? `<ul class="post__tags" aria-label="Теги">${m.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
     const list = m.list.length ? `<ul class="post__list">${m.list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${m.more ? `<p class="post__more">${esc(m.more)}</p>` : ''}` : '';
     const text = m.text ? `<p class="post__text">${esc(m.text)}</p>` : '';
     let media = '';
-    const pb = `assets/img/tg/post-${m.id}`;
-    const ws = (m.photo?.widths || []).filter((w) => has(`${pb}-${w}.webp`));
-    if (m.photo && ws.length) {
-      const big = Math.max(...ws);
-      media = `<figure class="post__media"><img src="${pb}-${Math.min(...ws)}.webp" srcset="${ws.map((w) => `${pb}-${w}.webp ${w}w`).join(', ')}" sizes="(min-width:1024px) 384px, (min-width:768px) 50vw, 100vw" width="${big}" height="${Math.round(big * (m.photo.ratio || 1))}" alt="${esc(m.alt || 'Картинка из поста')}" loading="lazy" decoding="async"></figure>`;
+    if (img) {
+      const big = Math.max(...img.ws);
+      media = `<figure class="post__media"><img src="${img.base}-${Math.min(...img.ws)}.webp" srcset="${img.ws.map((w) => `${img.base}-${w}.webp ${w}w`).join(', ')}" sizes="${POST_SIZES}" width="${big}" height="${Math.round(big * img.ratio)}" alt="${esc(m.alt || 'Картинка из поста')}" loading="lazy" decoding="async"></figure>`;
     }
-    const pv = !list && !media ? prettyPreview(m.preview) : null;
+    const pv = !list && !media && !m.manual ? prettyPreview(m.preview) : null;
     const preview = pv && pv.title ? `<div class="post__preview"><p class="post__site">${esc(pv.site)}</p><p class="post__ptitle${pv.mono ? ' mono' : ''}">${esc(pv.title)}</p>${pv.desc ? `<p class="post__pdesc">${esc(pv.desc)}</p>` : ''}</div>` : '';
     let doc = '';
     if (m.doc) {
@@ -806,11 +833,18 @@ function renderPosts(cfg, tg) {
       const size = m.doc.size.replace(/\bMB\b/, 'МБ').replace(/\bKB\b/, 'КБ').replace(/\bGB\b/, 'ГБ').replace('.', ',');
       doc = `<p class="post__doc">${icon('file-zip')}<span>${esc(name)}</span><small class="mono">${esc([ext.toUpperCase(), size].filter(Boolean).join(' · '))}</small></p>`;
     }
-    const reacts = (m.reactions || []).slice(0, 4).map((r) => `<span class="react">${esc(r.e)} ${num(r.n)}</span>`).join('');
-    return `<article class="${cls}" data-reveal style="--d:${i % 3}">
-<header class="post__head"><img class="post__ava" src="assets/img/brand/viora-96.webp" width="36" height="36" alt="" loading="lazy" decoding="async"><div class="post__who"><p class="post__name">VIORA STUDIO</p><p class="post__date">${rel(m.date)}</p></div><span class="post__id mono">№ ${m.id}</span></header>
-${tags}<h3 class="post__title">${esc(m.title)}</h3>${text}${list}${media}${preview}${doc}
-<footer class="post__foot"><span class="post__stat">${icon('eye')}<span class="sr-only">Просмотров:</span>${num(m.views || 0)}</span>${reacts}<a class="post__go post__link" href="${url}" target="_blank" rel="noopener" aria-label="${esc(`Открыть пост в Telegram: ${m.title}`)}">Открыть${icon('arrow-up-right')}</a></footer>
+    const reacts = (m.reactions || []).slice(0, 3).map((r) => `<span class="react">${esc(r.e)} ${num(r.n)}</span>`).join('');
+    const views = m.manual ? '' : `<span class="post__stat">${icon('eye')}<span class="sr-only">Просмотров:</span>${num(m.views || 0)}</span>`;
+    const when = m.manual ? '<span>из канала</span>' : rel(m.date);
+    const badge = m.role === 'pinned' ? '<span class="post__id post__pin mono">Закреп</span>' : m.manual ? '' : `<span class="post__id mono">№ ${m.id}</span>`;
+    const body = `${tags}<h3 class="post__title">${esc(m.title)}</h3>${text}${list}${preview}${doc}`;
+    const inner = layout === 'wide' && media
+      ? `${media}<div class="post__side">${body}</div>`
+      : `${body}${media}`;
+    return `<article class="${cls}">
+<header class="post__head"><img class="post__ava" src="assets/img/brand/viora-96.webp" width="36" height="36" alt="" loading="lazy" decoding="async"><div class="post__who"><p class="post__name">VIORA STUDIO</p><p class="post__date">${when}</p></div>${badge}</header>
+${inner}
+<footer class="post__foot">${views}${reacts}<a class="post__go post__link" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(`Открыть в Telegram: ${m.title}`)}">Открыть${icon('arrow-up-right')}</a></footer>
 </article>`;
   }).join('\n');
 }
@@ -823,7 +857,7 @@ function renderFaqLd(html) {
   return `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
 }
 
-const renderUpdated = (at) => `<p class="updated"><span class="live-dot" aria-hidden="true"></span><span>Эфир и канал обновляются сами. Последнее обновление: <time datetime="${esc(at)}" data-ago>${esc(fmtStamp(at))}</time></span></p>`;
+const renderUpdated = (at) => `<p class="updated"><span class="live-dot" aria-hidden="true"></span><span>Эфир и канал обновлены <time datetime="${esc(at)}" data-ago>${esc(fmtStamp(at))}</time></span></p>`;
 
 function put(html, name, content) {
   const re = new RegExp(`(<!-- @${name} -->)[\\s\\S]*?(<!-- /@${name} -->)`);
@@ -873,7 +907,7 @@ async function main() {
   html = put(html, 'works-filters', renderFilters(works));
   html = put(html, 'works', renderWorks(works));
   html = put(html, 'works-more', renderMore(works));
-  html = html.replace(/(<div class="works__grid" id="works-grid")[^>]*>/, `$1 data-initial="${works.initial ?? 7}">`);
+  html = html.replace(/(<div class="works__grid" id="works-grid")[^>]*>/, `$1 data-initial="${works.initial ?? 8}">`);
   html = html.replace(/(<span data-count="works" data-forms="([^"]+)">)([\s\S]*?)(<\/span>)/g, (m, open, forms, inner, close) => {
     const n = works.items.length;
     return `${open}${/<b class="mono">/.test(inner) ? `<b class="mono">${n}</b>` : n} ${plural(n, forms.split(','))}${close}`;
@@ -912,7 +946,7 @@ async function main() {
   }
 
   // Убираем обложки, на которые больше никто не ссылается.
-  for (const [dir, re] of [['assets/img/yt', /^[\w-]{11}-\d+\.webp$/], ['assets/img/tg', /^post-\d+-\d+\.webp$/]]) {
+  for (const [dir, re] of [['assets/img/yt', /^[\w-]{11}-\d+\.webp$/], ['assets/img/tg', /^(?:post-\d+|meme-[\w-]+)-\d+\.webp$/]]) {
     for (const f of await readdir(P(dir)).catch(() => [])) {
       if (re.test(f) && !html.includes(`${dir}/${f}`)) { await unlink(P(dir, f)); log(`удалён ${dir}/${f}`); }
     }
